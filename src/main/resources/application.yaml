@@ -1,0 +1,20 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8096}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: jdbc:sqlite:./gallery.db?foreign_keys=true&busy_timeout=5000
+    hikari:
+      maximum-pool-size: 1
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+gallery:
+  python: ${REVIEW_PYTHON:python}
+  storage: uploads
