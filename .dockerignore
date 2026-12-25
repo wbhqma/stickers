@@ -4,6 +4,7 @@
 !src/**
 !requirements.txt
 !moderate.py
+!text_policy.py
 !samples/
 !samples/**
 !seed.py

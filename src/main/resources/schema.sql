@@ -9,3 +9,7 @@ CREATE TABLE IF NOT EXISTS sticker_tags(
  PRIMARY KEY(sticker,tag)
 );
 CREATE INDEX IF NOT EXISTS by_tag ON sticker_tags(tag,sticker);
+CREATE TABLE IF NOT EXISTS sticker_downloads(
+ sticker INTEGER PRIMARY KEY REFERENCES stickers(id) ON DELETE CASCADE,
+ downloads INTEGER NOT NULL DEFAULT 0
+);

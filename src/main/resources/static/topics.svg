@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <symbol id="all" viewBox="0 0 32 32">
+   <g fill="#9bcaff" stroke="#3743a6" stroke-width="2.5">
+    <rect x="2" y="2" width="11" height="11" rx="3"/><rect x="19" y="2" width="11" height="11" rx="3"/><rect x="2" y="19" width="11" height="11" rx="3"/><rect x="19" y="19" width="11" height="11" rx="3"/>
+   </g>
+ </symbol>
+ <symbol id="happy" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="14" fill="#ffec9f" stroke="#d77b55"/>
+  <path d="M10 13v1m12-1v1m-12 5q6 9 12 0" stroke="#ae5b40" stroke-width="2.6"/>
+ </symbol>
+ <symbol id="angry" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="14" fill="#ffded3" stroke="#c25a4b"/>
+  <path d="M7 11l6 3m12-3-6 3m-8 8q5-6 10 0" stroke="#8a4841" stroke-width="2.6"/>
+ </symbol>
+ <symbol id="fish" viewBox="0 0 32 32">
+  <path d="M23 14Q12 0 2 16Q12 32 23 18L30 23 29 10Z" fill="#a7e2ff" stroke="#5572ac"/><path d="M17 12q-3 4 0 8" stroke="#7999e7"/><circle cx="10" cy="15" r="2" fill="#493872" stroke="none"/>
+ </symbol>
+ <symbol id="heart" viewBox="0 0 32 32">
+  <path d="M16 28C-11 13 8-3 16 9C24-3 43 13 16 28Z" fill="#ffa4c5" stroke="#df4c82"/><path d="M6 13q0-4 4-4" stroke="white"/>
+ </symbol>
+ <symbol id="cat" viewBox="0 0 32 32">
+  <path d="M3 14 5 4 12 10Q16 8 20 10L27 4 29 14Q35 28 16 28T3 14Z" fill="#ffe1b9" stroke="#614974"/>
+  <path d="M10 17v1m12-1v1m-9 2q2 4 3 0q1 4 3 0" stroke="#614974"/>
+ </symbol>
+ <symbol id="sad" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="14" fill="#d8e2ff" stroke="#6d72af"/>
+  <path d="M8 13l4-2m12 2-4-2m-9 9q5-6 10 0" stroke="#555493"/>
+  <path d="M24 17q8 10 0 10t0-10" fill="#7ed3ff" stroke="#557eab"/>
+ </symbol>
+ <symbol id="night" viewBox="0 0 32 32">
+  <path d="M12 3a14 14 0 1 0 17 17A14 14 0 0 1 12 3Z" fill="#ffe494" stroke="#825978"/>
+  <path d="M20 4h7l-7 8h7" stroke="#71529c"/>
+ </symbol>
+ <symbol id="tag" viewBox="0 0 32 32">
+  <path d="M3 4h14l13 13-13 13L3 16Z" fill="#d9ceff" stroke="#8469c2"/>
+  <circle cx="11" cy="11" r="2" fill="white" stroke="#8469c2"/>
+ </symbol>
+</svg>

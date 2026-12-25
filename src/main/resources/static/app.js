@@ -2,6 +2,15 @@ const $=id=>document.getElementById(id)
 const el=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node}
 const filters=new Set(), colors=['#fff1b6','#e1dcff','#d4f2e5','#ffdfd8','#d8eaff','#ffdedf','#f9ebc7','#e3efcb']
 let page=1,last=1,current,seq=0,timer,url
+let sort='discover',expanded=false
+let availableTags=[]
+const compact=matchMedia('(max-width: 780px)')
+const narrow=matchMedia('(max-width: 475px)')
+const tiny=matchMedia('(max-width: 375px)')
+for(const size of [compact,narrow,tiny]){
+  size.addEventListener('change',()=>renderFilters(availableTags))
+}
+const topics=new Map([['开心','happy'],['生气','angry'],['摸鱼','fish'],['可爱','heart'],['猫猫','cat'],['委屈','sad'],['晚安','night']])
 const src=x=>'/api/images/'+x.id
 const token=x=>localStorage.getItem('owner:'+x.id)
 function notice(value){
@@ -15,7 +24,44 @@ async function api(path,options){
   return data
 }
 function params(random=false){
-  return new URLSearchParams({page,q:$('query').value,tags:[...filters].join(','),random})
+  return new URLSearchParams({page,q:$('query').value,tags:[...filters].join(','),random,sort})
+}
+function renderFilters(tags){
+  availableTags=tags
+  const bar=$('filters')
+  const labels=[...new Set([...topics.keys()].filter(t=>tags.includes(t)).concat(tags,[...filters]))]
+  const limit=tiny.matches?0:narrow.matches?1:compact.matches?2:7
+  bar.replaceChildren()
+  for(const [i,label] of ['',...labels].entries()){
+    const selected=label?filters.has(label):!filters.size
+    if(i>limit&&!selected&&!expanded)continue
+    const b=el('button',label||'全部')
+    const icon=label?topics.get(label)||'tag':'all'
+    b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 32 32"><use href="/topics.svg#'+icon+'"/></svg>')
+    b.setAttribute('aria-pressed',selected)
+    b.onclick=()=>{
+      if(!label)filters.clear()
+      else if(selected)filters.delete(label)
+      else if(filters.size===8)return notice('最多同时筛选 8 个标签')
+      else filters.add(label)
+      load()
+    }
+    bar.append(b)
+  }
+  if(labels.length>limit){
+    const more=el('button',expanded?'收起':'更多')
+    more.className='more'
+    more.setAttribute('aria-expanded',expanded)
+    more.onclick=()=>{expanded=!expanded;renderFilters(tags)}
+    bar.append(more)
+  }
+}
+for(const tab of $('sort').children){
+  tab.onclick=()=>{
+    sort=tab.dataset.sort
+    for(const b of $('sort').children)b.setAttribute('aria-pressed',b===tab)
+    load()
+  }
 }
 function openItem(x){
   current=x
@@ -31,7 +77,7 @@ function openItem(x){
 function card(x,i){
   const tile=el('article','');tile.className='tile';tile.tabIndex=0
   tile.onclick=()=>openItem(x)
-  tile.onkeydown=e=>{if(e.target===tile&&e.key==='Enter')openItem(x)}
+  tile.onkeydown=e=>{if(e.target===tile&&['Enter',' '].includes(e.key)){e.preventDefault();openItem(x)}}
   const art=el('div','');art.className='art';art.style.setProperty('--bg',colors[i%8])
   const img=new Image();img.alt=x.name;img.loading='lazy';img.src=src(x)
   art.append(img)
@@ -51,22 +97,9 @@ async function load(n=1){
     if(ticket!==seq)return
     last=Math.max(1,Math.ceil(data.total/24))
     if(n>last)return load(last)
-    $('count').textContent=data.total+' 张'
+    $('count').textContent='共 '+data.total+' 张　·　'
     $('grid').replaceChildren(...data.items.map(card))
-    $('filters').replaceChildren()
-    for(const label of new Set(['',...data.tags,...filters])){
-      const b=el('button',label||'全部')
-      const active=label?filters.has(label):!filters.size
-      b.className=active?'active':'';b.setAttribute('aria-pressed',active)
-      b.onclick=()=>{
-        if(!label)filters.clear()
-        else if(active)filters.delete(label)
-        else if(filters.size===8)return notice('最多同时筛选 8 个标签')
-        else filters.add(label)
-        load()
-      }
-      $('filters').append(b)
-    }
+    renderFilters(data.tags)
     $('random').disabled=!data.total
     $('status').textContent=data.total?'':filters.size||$('query').value?'没有匹配的表情，换个词试试':'还没有作品，上传第一张表情包吧！'
     $('pager').hidden=last===1;$('prev').disabled=n===1;$('next').disabled=n===last
@@ -109,12 +142,18 @@ async function manage(remove){
   const item=current
   const tags=remove?null:prompt('用空格或逗号分隔标签，清空可移除全部',item.tags)
   if(remove?!confirm('永久删除这张表情包？'):tags===null)return
+  $('edit').disabled=$('delete').disabled=true
+  if(!remove)$('edit').textContent='正在审核…'
   try{
     await api('stickers/'+item.id+(remove?'':'/tags?'+new URLSearchParams({tags})),
       {method:remove?'DELETE':'PUT',headers:{'X-Owner':token(item)}})
     if(remove)localStorage.removeItem('owner:'+item.id)
     $('viewer').close();filters.clear();load(page);notice(remove?'已删除':'标签已更新')
   }catch(e){alert(e.message)}
+  finally{
+    $('edit').disabled=$('delete').disabled=false
+    $('edit').textContent='编辑标签'
+  }
 }
 $('edit').onclick=()=>manage(false)
 $('delete').onclick=()=>manage(true)
